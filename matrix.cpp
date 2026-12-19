@@ -10,8 +10,9 @@ double** Allocate(std::size_t rows, std::size_t columns) {
     if (rows == 0 || columns == 0) {
         return nullptr;
     }
+    using Row = double*;
     // NOLINTNEXTLINE(cppcoreguidelines-owning-memory)
-    auto* values = new (std::nothrow) double*[rows]{};
+    auto* values = new (std::nothrow) Row[rows]{};
     if (values == nullptr) {
         return nullptr;
     }
