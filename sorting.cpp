@@ -4,10 +4,9 @@
 
 #include <iomanip>
 #include <iostream>
+#include <limits>
 #include <new>
 #include <random>
-#include <sstream>
-#include <string>
 #include <utility>
 
 namespace {
@@ -17,14 +16,25 @@ const int kMinimumValue = 0;
 const int kMaximumValue = 99;
 const int kColumnWidth = 18;
 
-[[nodiscard]] bool ReadInteger(int& value) {
-    std::string line;
-    if (!std::getline(std::cin, line)) {
+[[nodiscard]] bool FinishLine() {
+    if (std::cin.fail()) {
+        std::cin.clear();
+        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
         return false;
     }
-    std::istringstream input(line);
-    char extra = '\0';
-    return static_cast<bool>(input >> value) && !(input >> extra);
+    bool valid = true;
+    char extra{};
+    while (std::cin.get(extra) && extra != '\n') {
+        if (extra != ' ' && extra != '\t' && extra != '\r') {
+            valid = false;
+        }
+    }
+    return valid;
+}
+
+[[nodiscard]] bool ReadInteger(int& value) {
+    std::cin >> value;
+    return FinishLine();
 }
 
 [[nodiscard]] bool OutOfOrder(int left, int right, sorting::Order order) {
@@ -153,19 +163,18 @@ Statistics BubbleSort(int* values, std::size_t size, Order order) {
     if (values == nullptr || size < 2) {
         return statistics;
     }
-    for (std::size_t end = size; end > 1; --end) {
-        bool swapped = false;
+    std::size_t end = size;
+    while (end > 1) {
+        std::size_t lastSwap = 0;
         for (std::size_t next = 1; next < end; ++next) {
             ++statistics.comparisons;
             if (OutOfOrder(values[next - 1], values[next], order)) {
                 std::swap(values[next - 1], values[next]);
                 ++statistics.swaps;
-                swapped = true;
+                lastSwap = next;
             }
         }
-        if (!swapped) {
-            break;
-        }
+        end = lastSwap;
     }
     return statistics;
 }
@@ -181,7 +190,7 @@ void RunApplication() {
         PrintMenu();
         int choice = 0;
         if (!ReadInteger(choice)) {
-            if (std::cin.eof()) {
+            if (std::cin.eof() || std::cin.bad()) {
                 return;
             }
             std::cout << "Ошибка: введите целое число.\n";
@@ -203,7 +212,7 @@ void RunApplication() {
         std::cout << "Продолжить? 1 — да, 0 — нет: ";
         int again = 0;
         while (!ReadInteger(again) || (again != 0 && again != 1)) {
-            if (std::cin.eof()) {
+            if (std::cin.eof() || std::cin.bad()) {
                 return;
             }
             std::cout << "Введите 1 или 0: ";
