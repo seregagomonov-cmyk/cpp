@@ -22,7 +22,7 @@ const int ENDING_SINGLE = 1;
 const int ENDING_FEW_START = 2;
 const int ENDING_FEW_END = 4;
 [[nodiscard]] bool ReadTime(int& hours, int& minutes) {
-    if (!(std::cin >> hours >> minutes)) {
+    if (!(std::cin >> hours) || (std::cin.peek() != ' ' && std::cin.peek() != '\t') || !(std::cin >> minutes)) {
         return false;
     }
     char extra = '\0';
