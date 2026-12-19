@@ -1,6 +1,6 @@
 #include <iostream>
 
-// Анонимное пространство имен для всех констант
+// Константы и функция чтения доступны только в этом файле.
 namespace {
 const int MIN_HOUR = 0;
 const int MAX_HOUR = 23;
@@ -39,7 +39,7 @@ int main() {
     int hours = 0;
     int minutes = 0;
 
-    // Ввод и проверка на корректность типов данных
+    // Проверяем, что в строке ровно два целых числа.
     if (!ReadTime(hours, minutes)) {
         std::cout << "введены недопустимые данные\n";
         return 0;
@@ -79,14 +79,14 @@ int main() {
         std::cout << "часов";
     }
 
-    // Вывод минут если они не равны нулю
+    // Выводим минуты, только если они не равны нулю.
     if (minutes > MIN_MINUTE) {
         std::cout << " " << minutes << " ";
 
         const int last_digit = minutes % MOD_TEN;
         const int last_two = minutes % MOD_HUNDRED;
 
-        // Склонение слова "минута"
+        // Для чисел от 11 до 14 выбираем «минут» независимо от последней цифры.
         if (last_two >= EXCEPTION_TEENS_START && last_two <= EXCEPTION_TEENS_END) {
             std::cout << "минут";
         } else if (last_digit == ENDING_SINGLE) {
