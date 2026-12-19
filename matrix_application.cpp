@@ -7,8 +7,8 @@
 #include "matrix.hpp"
 #include "matrix_print.hpp"
 
-// Raw arrays and pointer expressions are the subject of lab 7.
-// All executed subscript/pointer expressions remain inside their row.
+// В этой работе сравниваем обращение по индексу и через указатель.
+// При разыменовании не выходим за границы текущей строки.
 // NOLINTBEGIN(cppcoreguidelines-pro-bounds-pointer-arithmetic)
 namespace {
 const int kMaximumDimension = 100;
@@ -137,9 +137,9 @@ void ExplainPointers() {
     std::cout << *(*(staticMatrix + kSecondRow)) << "  " << *B[kSecondRow] << '\n';
     std::cout << "Второй элемент первой строки (1):\n";
     std::cout << *(staticMatrix[0] + 1) << "  " << *(*staticMatrix + 1) << '\n';
-    // The following expressions from the assignment have undefined behavior:
-    // staticMatrix[0][20] and *(staticMatrix[0] + 20).
-    // They must not be executed: the first row has only 10 elements.
+    // Эти выражения из задания приводят к неопределённому поведению:
+    // staticMatrix[0][20] и *(staticMatrix[0] + 20).
+    // В первой строке всего 10 элементов, поэтому обращаемся к началу третьей строки напрямую.
     std::cout << "staticMatrix[0][20] и *(staticMatrix[0]+20):\n"
                  "выход за границы строки, неопределённое поведение.\n"
                  "Корректный доступ к третьей строке: ";

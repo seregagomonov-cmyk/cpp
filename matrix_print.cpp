@@ -4,7 +4,7 @@
 #include <iomanip>
 #include <ostream>
 
-// Rows are passed as pointers by the assignment; all accesses are bounded.
+// Оба вида матриц передаём как массив указателей на строки.
 // NOLINTBEGIN(cppcoreguidelines-pro-bounds-pointer-arithmetic)
 namespace {
 const std::size_t kLineLimit = 80;
@@ -29,6 +29,7 @@ void Print(std::ostream& output, const double* const* values, std::size_t rows, 
     const std::ios::fmtflags flags = output.flags();
     const std::streamsize oldPrecision = output.precision();
     output << std::uppercase << std::setprecision(precision) << (scientific ? std::scientific : std::fixed);
+    // В одном блоке печатаем столько столбцов, сколько помещается в 80 символов.
     const std::size_t per_block = std::max(std::size_t{1}, kLineLimit / width);
     for (std::size_t first = 0; first < columns; first += per_block) {
         const std::size_t last = first + std::min(per_block, columns - first);

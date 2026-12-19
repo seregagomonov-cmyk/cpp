@@ -2,8 +2,8 @@
 
 #include <new>
 
-// The exercise explicitly requires double** and manual new[]/delete[].
-// Every allocated row has columns elements, every index is bounded.
+// Сначала выделяем массив указателей, затем память для каждой строки.
+// Если память закончится, освободим только уже созданные строки.
 // NOLINTBEGIN(cppcoreguidelines-pro-bounds-pointer-arithmetic)
 namespace matrix {
 double** Allocate(std::size_t rows, std::size_t columns) {
@@ -46,6 +46,7 @@ void Fill(double* const* values, std::size_t rows, std::size_t columns) {
     const double x = 1.0;
     double inverse_factorial = 1.0;
     for (std::size_t column = 0; column < columns; ++column) {
+        // Деление на номер столбца даёт обратный факториал без вычисления самого факториала.
         inverse_factorial /= static_cast<double>(column + 1);
         const double ratio = x * inverse_factorial;
         double power = 1.0;
