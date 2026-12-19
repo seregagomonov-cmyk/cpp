@@ -1,4 +1,4 @@
-// Lab 4 explicitly studies raw arrays; every subscript is bounded by size.
+// Индексы элементов массива должны быть меньше его размера.
 // NOLINTBEGIN(cppcoreguidelines-pro-bounds-pointer-arithmetic)
 #include "sorting.hpp"
 
@@ -73,7 +73,7 @@ void PrintArray(const int* values, std::size_t size) {
 }
 
 void PrintStatistics(const sorting::Statistics& selection, const sorting::Statistics& bubble) {
-    // ASCII headings keep std::setw alignment independent of UTF-8 encoding.
+    // В заголовках используем ASCII, чтобы std::setw выравнивал столбцы по числу символов.
     std::cout << std::left << std::setw(kColumnWidth) << "Method" << std::right << std::setw(kColumnWidth) << "Comparisons" << std::setw(kColumnWidth)
               << "Swaps" << '\n';
     std::cout << std::left << std::setw(kColumnWidth) << "Selection" << std::right << std::setw(kColumnWidth) << selection.comparisons
@@ -117,7 +117,7 @@ void RunDynamicTask() {
         return;
     }
     const auto size = static_cast<std::size_t>(requested_size);
-    // Manual new[]/delete[] is an explicit requirement of lab 4.
+    // Для каждого метода выделяем отдельный массив и копируем в него одни и те же числа.
     // NOLINTNEXTLINE(cppcoreguidelines-owning-memory)
     int* selection = new (std::nothrow) int[size];
     // NOLINTNEXTLINE(cppcoreguidelines-owning-memory)
@@ -174,6 +174,7 @@ Statistics BubbleSort(int* values, std::size_t size, Order order) {
                 lastSwap = next;
             }
         }
+        // После последнего обмена элементы уже стоят на своих местах.
         end = lastSwap;
     }
     return statistics;
