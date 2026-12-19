@@ -2,8 +2,7 @@
 
 #include <fstream>
 #include <iostream>
-#include <sstream>
-#include <string>
+#include <limits>
 
 #include "matrix.hpp"
 #include "matrix_print.hpp"
@@ -18,26 +17,36 @@ const std::size_t kStaticSize = 10;
 const std::size_t kSecondRow = 1;
 const std::size_t kThirdRow = 2;
 
-[[nodiscard]] bool ReadInteger(int& value) {
-    std::string line;
-    if (!std::getline(std::cin, line)) {
+[[nodiscard]] bool FinishLine() {
+    if (std::cin.fail()) {
+        std::cin.clear();
+        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
         return false;
     }
-    std::istringstream input(line);
-    char extra = '\0';
-    return static_cast<bool>(input >> value) && !(input >> extra);
+    bool valid = true;
+    char extra{};
+    while (std::cin.get(extra) && extra != '\n') {
+        if (extra != ' ' && extra != '\t' && extra != '\r') {
+            valid = false;
+        }
+    }
+    return valid;
+}
+
+[[nodiscard]] bool ReadInteger(int& value) {
+    std::cin >> value;
+    return FinishLine();
 }
 
 [[nodiscard]] bool ReadDimensions(int& rows, int& columns) {
     std::cout << "Число строк и столбцов (1.." << kMaximumDimension << "): ";
-    std::string line;
-    if (!std::getline(std::cin, line)) {
+    std::cin >> rows;
+    if (!std::cin || (std::cin.peek() != ' ' && std::cin.peek() != '\t')) {
+        static_cast<void>(FinishLine());
         return false;
     }
-    std::istringstream input(line);
-    char extra = '\0';
-    return static_cast<bool>(input >> rows >> columns) && !(input >> extra) && rows > 0 && columns > 0 && rows <= kMaximumDimension &&
-           columns <= kMaximumDimension;
+    std::cin >> columns;
+    return FinishLine() && rows > 0 && columns > 0 && rows <= kMaximumDimension && columns <= kMaximumDimension;
 }
 
 [[nodiscard]] bool ReadPrintSettings(int& precision, matrix_print::Format& format) {
@@ -151,7 +160,7 @@ void RunApplication() {
         PrintMenu();
         int choice = 0;
         if (!ReadInteger(choice)) {
-            if (std::cin.eof()) {
+            if (std::cin.eof() || std::cin.bad()) {
                 return;
             }
             std::cout << "Ошибка: введите целое число.\n";
@@ -179,7 +188,7 @@ void RunApplication() {
         std::cout << "Продолжить? 1 — да, 0 — нет: ";
         int again = 0;
         while (!ReadInteger(again) || (again != 0 && again != 1)) {
-            if (std::cin.eof()) {
+            if (std::cin.eof() || std::cin.bad()) {
                 return;
             }
             std::cout << "Введите 1 или 0: ";
